@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+
+.venv/
+venv/
+env/
+.env
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Hugging Face / SentenceTransformers caches
+.hf_cache/
+.cache/huggingface/
+
+.vscode/
+.idea/
+
+*.log
+*.tmp
+
