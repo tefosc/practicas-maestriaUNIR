@@ -21,5 +21,5 @@ COPY . .
 # Exponemos el puerto estándar de FastAPI
 EXPOSE 7860
 
-# Comando para iniciar la API cuando el contenedor despierte
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]
+# Comando para iniciar la API cuando el contenedor despierte en Hugging Face Spaces 
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860 "]
