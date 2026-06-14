@@ -1,49 +1,65 @@
-# Clasificacion por similitud
+# Clasificación por Similitud Semántica
 
-API de clasificacion semantica zero-shot basada en embeddings locales.
+API de clasificación semántica zero-shot basada en embeddings locales. Diseñada para enrutar leads de forma dinámica sin necesidad de reentrenamiento clásico.
 
 Modelo: `paraphrase-multilingual-MiniLM-L12-v2` (SentenceTransformers)
 
-## Requisitos
+## Entorno de Pruebas (Live)
 
-- Python 3.10+ (recomendado)
+La API se encuentra actualmente desplegada y funcional en:
 
-## Instalacion
+- **URL Base:** `https://huggingface.co/spaces/ASSDev/ij-clasificador-ia`
+- **Documentación Interactiva (Swagger):** `https://assdev-ij-clasificador-ia.hf.space/docs`
+
+---
+
+## Ejecución Local (Desarrollo)
+
+### Opción A: Usando Docker (Recomendado)
+
+Asegúrate de tener Docker instalado y ejecutándose en tu máquina.
+
+```bash
+# 1. Construir la imagen
+docker build -t caja-negra-ia .
+
+# 2. Levantar el contenedor (Nota: el puerto cambió a 7860 por Hugging Face)
+docker run -p 7860:7860 caja-negra-ia
+```
+
+La API quedará disponible localmente en: `http://localhost:7860/docs`.
+
+### Opción B: Entorno Virtual (Python puro)
+
+Requiere Python 3.10 o superior.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-## Ejecucion
-
-```powershell
 uvicorn main:app --reload
 ```
 
-La API queda disponible en:
+---
 
-- `http://127.0.0.1:8000`
-- Documentacion Swagger: `http://127.0.0.1:8000/docs`
+## 🔌 Endpoints Principales
 
-## Endpoints
+- `GET /categorias`: Lista todas las categorías comerciales registradas actualmente en el sistema y sus descripciones semánticas.
+- `POST /add-categories`: Agrega una nueva categoría o actualiza una existente. Recibe el nombre del embudo y una descripción natural. Genera el embedding en memoria instantáneamente.
+- `POST /predecir`: Recibe el mensaje del cliente y lo clasifica midiendo la distancia del coseno contra todas las categorías existentes. Retorna el Top 3 de predicciones y sugiere si requiere revisión humana (Umbral < 40%).
 
-- `GET /categorias` lista todas las categorias registradas.
-- `POST /agregar-categoria` agrega o actualiza una categoria.
-- `POST /predecir` clasifica un mensaje por similitud semantica.
+---
 
-## Pruebas rapidas
+## 📁 Estructura del Proyecto
 
-Ingresen a la documentacion interactiva en `http://127.0.0.1:8000/docs` y prueben los endpoints desde ahi.
+- `main.py`: Core de la API (FastAPI) y lógica matemática de similitud espacial.
+- `Dockerfile`: Receta de contenerización para el despliegue en la nube.
+- `categorias.json`: Archivo de persistencia ligera. Almacena las categorías creadas para no perderlas al reiniciar el contenedor.
+- `requirements.txt`: Dependencias de Python requeridas para la ejecución.
 
-## Estructura
+---
 
-- `main.py`: API FastAPI y logica de clasificacion.
-- `categorias.json`: persistencia ligera de categorias.
-- `requirements.txt`: dependencias de Python.
+## ⚠️ Notas Técnicas
 
-## Notas
-
-- El umbral de similitud y el Top-K se configuran en `main.py`.
-- Si `categorias.json` esta vacio, la API retorna 422 en `/predecir`.
+- El **umbral de similitud** y el límite del Top-K de respuestas se configuran directamente en el código fuente (`main.py`).
+- Si el archivo `categorias.json` está completamente vacío, la API retornará un error `422 Unprocessable Entity` al intentar usar el endpoint `/predecir`, ya que el cálculo requiere al menos un vector de destino.
